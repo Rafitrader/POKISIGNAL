@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>QFS X BOT</title>
+<style>
+        /* CSS Styles */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&display=swap');
+        
+        :root {
+            --primary: #00e6ff;
+            --secondary: #ff00aa;
+            --bg-dark: #0a0a1a;
+            --bg-card: #12122a;
+            --bg-input: #1a1a3a;
+            --text-light: #ffffff;
+            --call-color: #00ff88;
+            --put-color: #ff2a6d;
+            --accent: #9900ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        /* Neon text effects */
+        .neon-text {
+            color: var(--primary);
+            text-shadow: 0 0 5px var(--primary), 0 0 10px var(--primary), 0 0 20px var(--primary);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+        
+        .neon-text-pink {
+            color: var(--secondary);
+            text-shadow: 0 0 5px var(--secondary), 0 0 10px var(--secondary), 0 0 20px var(--secondary);
+        }
+        
+        /* Dashboard Styles */
+        .dashboard-container {
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary);
+        }
+        
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+        }
+        
+        /* Time buttons */
+        .time-buttons {
+            display: flex;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .time-btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            background-color: var(--bg-input);
+            color: var(--text-light);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .time-btn:hover {
+            background-color: rgba(0, 230, 255, 0.3);
+        }
+        
+        .time-btn.active {
+            background-color: var(--primary);
+            color: var(--bg-dark);
+            font-weight: bold;
+        }
+        
+        /* Options grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .option-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option-group label {
+            color: var(--primary);
+            font-size: 14px;
+        }
+        
+        .option-group select,
+        .option-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid var(--primary);
+            background-color: var(--bg-input);
+            color: var(--text-light);
+            font-size: 16px;
+            appearance: auto;
+        }
+        
+        select option {
+            background-color: var(--bg-card);
+            color: var(--text-light);
+        }
+        
+        /* Toggle Switch */
+        .toggle-group {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--bg-card);
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        /* Action buttons */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .generate-btn,
+        .clear-btn {
+            padding: 15px;
+            border-radius: 5px;
+            border: none;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(90deg, #00e6ff, #00aaff);
+            color: var(--bg-dark);
+        }
+        
+        .clear-btn {
+            background: linear-gradient(90deg, #ff00aa, #ff0055);
+            color: var(--text-light);
+        }
+        
+        .generate-btn:hover,
+        .clear-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 230, 255, 0.4);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .generate-btn i,
+        .clear-btn i {
+            margin-right: 10px;
+        }
+        
+        #cooldown-timer {
+            position: absolute;
+            right: 15px;
+            font-size: 14px;
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 3px 8px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        #cooldown-timer.visible {
+            display: inline;
+        }
+        
+        /* Signals container */
+        .signals-container {
+            background-color: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--primary);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .signals-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--primary);
+        }
+        
+        .signal-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            box-shadow: 0 0 10px var(--secondary);
+            animation: blink 1.5s infinite;
+        }
+        
+        @keyframes blink {
+            0% { opacity: 0.3; }
+            50% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+        
+        .signals-feed {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .signal-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 2fr 1fr;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(0, 230, 255, 0.2);
+        }
+        
+        .signal-direction {
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .signal-direction.call {
+            background-color: rgba(0, 255, 136, 0.2);
+            color: var(--call-color);
+        }
+        
+        .signal-direction.put {
+            background-color: rgba(255, 42, 109, 0.2);
+            color: var(--put-color);
+        }
+        
+        .signal-probability {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+        }
+        
+        /* Footer styles */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px;
+            border-top: 1px solid rgba(0, 230, 255, 0.3);
+        }
+        
+        .join-channel-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            color: var(--bg-dark);
+            border-radius: 50px;
+            font-weight: bold;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 230, 255, 0.5);
+        }
+        
+        .join-channel-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(0, 230, 255, 0.7);
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .contact-item .label {
+            color: var(--primary);
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .contact-item .value {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .signal-item {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: repeat(3, auto);
+                gap: 10px;
+            }
+            
+            .signal-asset {
+                grid-column: 1 / 3;
+                grid-row: 1 / 2;
+            }
+            
+            .signal-time {
+                grid-column: 1 / 2;
+                grid-row: 2 / 3;
+            }
+            
+            .signal-direction {
+                grid-column: 2 / 3;
+                grid-row: 2 / 3;
+            }
+            
+            .signal-probability {
+                grid-column: 1 / 2;
+                grid-row: 3 / 4;
+            }
+            
+            .signal-strategy {
+                grid-column: 2 / 3;
+                grid-row: 3 / 4;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/></head>
+<body>
+<!-- Dashboard Page -->
+<div class="dashboard-container">
+<header>
+<h1 class="neon-text">QFS X BOT</h1>
+</header>
+<div class="time-buttons">
+<button class="time-btn active" data-time="1M">1M</button>
+<button class="time-btn" data-time="5M">5M</button>
+<button class="time-btn" data-time="15M">15M</button>
+</div>
+<div class="options-grid">
+<div class="option-group">
+<label>SELECT ASSET:</label>
+<select id="asset-select">
+<option value="ALL ASSETS">ALL ASSETS</option>
+<option value="FOREX">FOREX</option>
+<option value="CRYPTO">CRYPTO</option>
+<option value="COMMODITIES">COMMODITIES</option>
+</select>
+</div>
+<div class="option-group">
+<label>RISK LEVEL:</label>
+<select id="risk-select">
+<option>LOW RISK</option>
+<option selected="">MEDIUM RISK</option>
+<option>HIGH RISK</option>
+</select>
+</div>
+<div class="option-group">
+<label>TRADING STRATEGY:</label>
+<select id="strategy-select">
+<option selected="">Moving Average Crossover</option>
+<option>Support/Resistance Breakout</option>
+<option>Price Action</option>
+<option>Liquidity Sweep</option>
+<option>Bollinger Band Reversal</option>
+<option>Stochastic Crossover</option>
+<option>Pivot Point Reversal</option>
+<option>Volume Spike Strategy</option>
+<option>MACD Divergence</option>
+<option>RSI Extreme</option>
+</select>
+</div>
+<div class="option-group">
+<label>NUMBER OF SIGNALS:</label>
+<input id="signals-count" max="10" min="1" type="number" value="3"/>
+</div>
+<div class="option-group toggle-group">
+<label>AUTO-REFRESH SIGNALS</label>
+<label class="switch">
+<input id="auto-refresh" type="checkbox"/>
+<span class="slider"></span>
+</label>
+</div>
+</div>
+<div class="action-buttons">
+<button class="generate-btn" id="generate-btn">
+<i class="fas fa-bolt"></i> GENERATE SIGNALS
+                <span id="cooldown-timer">50s</span>
+</button>
+<button class="clear-btn" id="clear-btn"><i class="fas fa-broom"></i> CLEAR</button>
+</div>
+<div class="signals-container">
+<div class="signals-header">
+<div class="signal-indicator"></div>
+<h2 class="neon-text-pink">LIVE SIGNAL FEED</h2>
+<span id="signals-count-display">0 SIGNALS</span>
+</div>
+<div class="signals-feed" id="signals-feed">
+<!-- Signals will appear here -->
+</div>
+</div>
+<!-- Footer Section with Join Channel Button and Contacts -->
+<div class="footer">
+<a class="join-channel-btn" href="https://t.me/+9d5bA3bQjQoxMDQ1" target="_blank">
+<i class="fas fa-rocket"></i> QFS X BOT
+            </a>
+<div class="contact-info">
+<div class="contact-item">
+<div class="label">OWNER</div>
+<div class="value">GPX TRADER</div>
+</div>
+<div class="contact-item">
+<div class="label">SUPPORT</div>
+<div class="value">GPX TRADER</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Asset definitions
+            const assets = {
+                'ALL ASSETS': [
+                    "AUD/CAD OTC", "AUD/CHF OTC", "AUD/JPY OTC", "AUD/NZD OTC", "AUD/USD OTC",
+                    "CAD/CHF OTC", "CHF/JPY OTC", "EUR/AUD OTC", "EUR/CAD OTC", "EUR/CHF OTC",
+                    "EUR/GBP OTC", "EUR/USD OTC", "GBP/AUD OTC", "GBP/CAD OTC", "GBP/CHF OTC",
+                    "GBP/JPY OTC", "GBP/NZD OTC", "GBP/USD OTC", "NZD/CAD OTC", "NZD/CHF OTC",
+                    "NZD/JPY OTC", "USD/BDT OTC", "USD/BRL OTC", "USD/CAD OTC", "USD/CHF OTC",
+                    "USD/COP OTC", "USD/DZD OTC", "USD/INR OTC", "USD/JPY OTC", "USD/NGN OTC",
+                    "USD/PKR OTC", "USD/SGD OTC", "USD/TRY OTC", "USD/ZAR OTC", "USD/ARS OTC",
+                    "USD/MXN OTC", "Bitcoin OTC", "Gold OTC", "Silver OTC", "USCrude OTC",
+                    "UKBrent OTC"
+                ],
+                'FOREX': [
+                    "AUD/CAD OTC", "AUD/CHF OTC", "AUD/JPY OTC", "AUD/NZD OTC", "AUD/USD OTC",
+                    "CAD/CHF OTC", "CHF/JPY OTC", "EUR/AUD OTC", "EUR/CAD OTC", "EUR/CHF OTC",
+                    "EUR/GBP OTC", "EUR/USD OTC", "GBP/AUD OTC", "GBP/CAD OTC", "GBP/CHF OTC",
+                    "GBP/JPY OTC", "GBP/NZD OTC", "GBP/USD OTC", "NZD/CAD OTC", "NZD/CHF OTC",
+                    "NZD/JPY OTC", "USD/BDT OTC", "USD/BRL OTC", "USD/CAD OTC", "USD/CHF OTC",
+                    "USD/COP OTC", "USD/DZD OTC", "USD/INR OTC", "USD/JPY OTC", "USD/NGN OTC",
+                    "USD/PKR OTC", "USD/SGD OTC", "USD/TRY OTC", "USD/ZAR OTC", "USD/ARS OTC",
+                    "USD/MXN OTC"
+                ],
+                'CRYPTO': [
+                    "Bitcoin OTC"
+                ],
+                'COMMODITIES': [
+                    "Gold OTC", "Silver OTC", "USCrude OTC", "UKBrent OTC"
+                ]
+            };
+            
+            // Strategies
+            const strategies = [
+                'Moving Average Crossover',
+                'Support/Resistance Breakout',
+                'Price Action',
+                'Liquidity Sweep',
+                'Bollinger Band Reversal',
+                'Stochastic Crossover',
+                'Pivot Point Reversal',
+                'Volume Spike Strategy',
+                'MACD Divergence',
+                'RSI Extreme'
+            ];
+            
+            // Variables
+            let autoRefreshInterval;
+            let cooldownTimer;
+            let cooldownRemaining = 0;
+            
+            // Element references
+            const generateBtn = document.getElementById('generate-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const signalsFeed = document.getElementById('signals-feed');
+            const signalsCountDisplay = document.getElementById('signals-count-display');
+            const cooldownTimerDisplay = document.getElementById('cooldown-timer');
+            const autoRefreshToggle = document.getElementById('auto-refresh');
+            const timeButtons = document.querySelectorAll('.time-btn');
+            const assetSelect = document.getElementById('asset-select');
+            const riskSelect = document.getElementById('risk-select');
+            const strategySelect = document.getElementById('strategy-select');
+            const signalsCount = document.getElementById('signals-count');
+            
+            // Time frame selection
+            timeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    timeButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Update cooldown timer
+            function updateCooldownTimer() {
+                if (cooldownRemaining > 0) {
+                    generateBtn.disabled = true;
+                    cooldownTimerDisplay.classList.add('visible');
+                    cooldownTimerDisplay.textContent = cooldownRemaining + 's';
+                    cooldownRemaining--;
+                    
+                    cooldownTimer = setTimeout(updateCooldownTimer, 1000);
+                } else {
+                    generateBtn.disabled = false;
+                    cooldownTimerDisplay.classList.remove('visible');
+                    clearTimeout(cooldownTimer);
+                }
+            }
+            
+            // Calculate next candle time
+            function calculateNextCandleTime(timeFrame) {
+                const now = new Date();
+                const minutes = now.getMinutes();
+                const seconds = now.getSeconds();
+                
+                let nextTime = new Date(now);
+                
+                switch (timeFrame) {
+                    case '1M':
+                        // Next full minute
+                        nextTime.setSeconds(0);
+                        nextTime.setMinutes(minutes + 1);
+                        break;
+                    case '5M':
+                        // Next 5-minute mark
+                        nextTime.setSeconds(0);
+                        nextTime.setMinutes(Math.ceil((minutes + 1) / 5) * 5);
+                        break;
+                    case '15M':
+                        // Next 15-minute mark
+                        nextTime.setSeconds(0);
+                        nextTime.setMinutes(Math.ceil((minutes + 1) / 15) * 15);
+                        break;
+                    default:
+                        // Default to 1-minute
+                        nextTime.setSeconds(0);
+                        nextTime.setMinutes(minutes + 1);
+                }
+                
+                const hours = nextTime.getHours().toString().padStart(2, '0');
+                const nextMinutes = nextTime.getMinutes().toString().padStart(2, '0');
+                
+                return `${hours}:${nextMinutes}`;
+            }
+            
+            // Generate random signals
+            function generateSignals() {
+                const timeFrame = document.querySelector('.time-btn.active').dataset.time;
+                const assetType = assetSelect.value;
+                const riskLevel = riskSelect.value;
+                const strategy = strategySelect.value;
+                const numSignals = parseInt(signalsCount.value);
+                
+                // Get available assets for the selected category
+                const availableAssets = assets[assetType] || assets['ALL ASSETS'];
+                
+                // Calculate the next candle time
+                const nextCandleTime = calculateNextCandleTime(timeFrame);
+                
+                const signals = [];
+                
+                for (let i = 0; i < numSignals; i++) {
+                    // Random asset selection
+                    const randomAssetIndex = Math.floor(Math.random() * availableAssets.length);
+                    const asset = availableAssets[randomAssetIndex];
+                    
+                    // Random direction (CALL or PUT)
+                    const direction = Math.random() > 0.5 ? 'CALL' : 'PUT';
+                    
+                    // Generate probability based on risk level
+                    let probability;
+                    switch (riskLevel) {
+                        case 'LOW RISK':
+                            probability = Math.floor(Math.random() * 21) + 75; // 75-95%
+                            break;
+                        case 'MEDIUM RISK':
+                            probability = Math.floor(Math.random() * 26) + 60; // 60-85%
+                            break;
+                        case 'HIGH RISK':
+                            probability = Math.floor(Math.random() * 26) + 50; // 50-75%
+                            break;
+                        default:
+                            probability = Math.floor(Math.random() * 26) + 60; // Default to medium risk
+                    }
+                    
+                    signals.push({
+                        asset: asset,
+                        time: nextCandleTime + ' (' + timeFrame + ')',
+                        direction: direction,
+                        probability: probability,
+                        strategy: strategy
+                    });
+                }
+                
+                return signals;
+            }
+            
+            // Display signals in the feed
+            function displaySignals(signals) {
+                signalsFeed.innerHTML = '';
+                
+                signals.forEach(function(signal) {
+                    const signalItem = document.createElement('div');
+                    signalItem.className = 'signal-item';
+                    
+                    const directionClass = signal.direction === 'CALL' ? 'call' : 'put';
+                    
+                    signalItem.innerHTML = `
+                        <div class="signal-asset">${signal.asset}</div>
+                        <div class="signal-time">${signal.time}</div>
+                        <div class="signal-direction ${directionClass}">${signal.direction}</div>
+                        <div class="signal-probability">
+                            <span>${signal.probability}%</span>
+                            <div class="progress-bar">
+                                <div class="progress" style="width: ${signal.probability}%"></div>
+                            </div>
+                        </div>
+                        <div class="signal-strategy">${signal.strategy}</div>
+                    `;
+                    
+                    signalsFeed.appendChild(signalItem);
+                });
+                
+                signalsCountDisplay.textContent = signals.length + ' SIGNALS';
+            }
+            
+            // Generate signals button click handler
+            generateBtn.addEventListener('click', function() {
+                if (this.disabled) return;
+                
+                // Generate signals
+                const signals = generateSignals();
+                
+                // Display signals
+                displaySignals(signals);
+                
+                // Start cooldown timer
+                cooldownRemaining = 50;
+                updateCooldownTimer();
+            });
+            
+            // Clear signals button
+            clearBtn.addEventListener('click', function() {
+                signalsFeed.innerHTML = '';
+                signalsCountDisplay.textContent = '0 SIGNALS';
+            });
+            
+            // Toggle auto-refresh
+            autoRefreshToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    autoRefreshInterval = setInterval(function() {
+                        if (!generateBtn.disabled) {
+                            generateBtn.click();
+                        }
+                    }, 60000); // Auto-refresh every minute if not in cooldown
+                } else {
+                    clearInterval(autoRefreshInterval);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
